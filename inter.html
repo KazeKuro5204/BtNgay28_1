@@ -1,0 +1,631 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quản lý Bài viết và Bình luận</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+            overflow: hidden;
+        }
+
+        header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        header h1 {
+            margin-bottom: 10px;
+            font-size: 2em;
+        }
+
+        .main-content {
+            padding: 30px;
+        }
+
+        .form-section {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 30px;
+            border-left: 4px solid #667eea;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #333;
+        }
+
+        input[type="text"],
+        textarea {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 1em;
+            font-family: inherit;
+            resize: vertical;
+        }
+
+        input[type="text"]:focus,
+        textarea:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 5px rgba(102, 126, 234, 0.3);
+        }
+
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 4px;
+            font-size: 1em;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .btn-primary {
+            background: #667eea;
+            color: white;
+            width: 100%;
+            margin-top: 10px;
+        }
+
+        .btn-primary:hover {
+            background: #5568d3;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-danger {
+            background: #e74c3c;
+            color: white;
+        }
+
+        .btn-danger:hover {
+            background: #c0392b;
+        }
+
+        .btn-success {
+            background: #27ae60;
+            color: white;
+        }
+
+        .btn-success:hover {
+            background: #229954;
+        }
+
+        .btn-sm {
+            padding: 5px 10px;
+            font-size: 0.9em;
+        }
+
+        .posts-section {
+            margin-top: 30px;
+        }
+
+        .posts-section h2 {
+            color: #333;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #667eea;
+        }
+
+        .post-item {
+            background: white;
+            border: 1px solid #e0e0e0;
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 20px;
+            transition: all 0.3s ease;
+        }
+
+        .post-item:hover {
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .post-item.selected {
+            border: 2px solid #667eea;
+        }
+
+        .post-item.deleted {
+            background: #f8f9fa;
+            opacity: 0.7;
+        }
+
+        /* Bảng danh sách bài viết */
+        .posts-table tbody tr:hover { background: #f7f8fb; cursor: pointer; }
+        .posts-table tbody tr.selected { outline: 2px solid #667eea; }
+        .posts-table tbody tr.deleted { color: #999; opacity: 0.8; text-decoration: line-through; }
+        .posts-table tbody tr.deleted td { text-decoration: line-through; }
+        .posts-table th, .posts-table td { padding: 10px; border-bottom: 1px solid #eee; }
+        .posts-table td { vertical-align: top; }
+        .posts-table { border-radius: 6px; overflow: hidden; background: #fff; }
+        .posts-table thead { background: #f5f7ff; }
+        .posts-table thead th { font-weight: 700; }
+        
+        /* Bảng bình luận */
+        .comments-table { border-radius: 6px; overflow: hidden; background: #fff; }
+        .comments-table thead { background: #f5f7ff; }
+        .comments-table th, .comments-table td { padding: 10px; border-bottom: 1px solid #eee; }
+        .comments-table td.actions { text-align: center; }
+        .comments-table .no-comments { text-align:center; color:#999; padding:12px; }
+        .comments-table tbody tr.deleted { color:#999; text-decoration: line-through; opacity:0.8; }
+        
+
+        .post-title {
+            font-size: 1.3em;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 10px;
+            word-break: break-word;
+        }
+
+        .post-item.deleted .post-title {
+            text-decoration: line-through;
+            color: #999;
+        }
+
+        .post-content {
+            color: #666;
+            line-height: 1.6;
+            margin-bottom: 15px;
+            word-break: break-word;
+        }
+
+        .post-item.deleted .post-content {
+            text-decoration: line-through;
+            color: #999;
+        }
+
+        .post-actions {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .comments-section {
+            margin-top: 20px;
+            padding-top: 20px;
+            border-top: 1px solid #e0e0e0;
+        }
+
+        .comments-section h3 {
+            color: #555;
+            margin-bottom: 15px;
+            font-size: 1.1em;
+        }
+
+        .comment-form {
+            background: #f0f7ff;
+            padding: 15px;
+            border-radius: 4px;
+            margin-bottom: 15px;
+            border-left: 3px solid #667eea;
+        }
+
+        .comment-form input {
+            width: 100%;
+            padding: 8px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            margin-bottom: 10px;
+        }
+
+        .comment-form .btn {
+            padding: 8px 15px;
+            font-size: 0.9em;
+        }
+
+        .comment-item {
+            background: #f9f9f9;
+            padding: 12px;
+            margin-bottom: 10px;
+            border-left: 3px solid #27ae60;
+            border-radius: 4px;
+        }
+
+        .comment-item.deleted {
+            background: #f0f0f0;
+            opacity: 0.7;
+        }
+
+        .comment-text {
+            color: #555;
+            margin-bottom: 8px;
+            word-break: break-word;
+        }
+
+        .comment-item.deleted .comment-text {
+            text-decoration: line-through;
+            color: #999;
+        }
+
+        .comment-actions {
+            display: flex;
+            gap: 8px;
+        }
+
+        .no-posts {
+            text-align: center;
+            padding: 40px 20px;
+            color: #999;
+            font-size: 1.1em;
+        }
+
+        .no-comments {
+            color: #999;
+            font-size: 0.95em;
+            text-align: center;
+            padding: 10px;
+        }
+
+        @media (max-width: 600px) {
+            header h1 {
+                font-size: 1.5em;
+            }
+
+            .post-actions {
+                flex-direction: column;
+            }
+
+            .btn {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>📝 Quản lý Bài viết và Bình luận</h1>
+            <p>Tạo, chỉnh sửa, xoá và quản lý bài viết cùng bình luận</p>
+        </header>
+
+        <div class="main-content">
+            <!-- Phần trên: Danh sách bài viết (chỉ hiển thị dữ liệu từ database) -->
+            <div class="posts-section">
+                <h2>Danh sách bài viết</h2>
+                <div id="postsList">
+                    <div class="no-posts">Chưa có bài viết nào</div>
+                </div>
+            </div>
+
+            <!-- Phần dưới: Bảng Bình luận cho bài được chọn -->
+            <div class="form-section" id="commentsSection" style="display: none; margin-top: 30px;">
+                <h2 id="commentsTitle">Bình luận</h2>
+                <div id="selectedPostInfo" style="margin-bottom: 15px; color: #444;"></div>
+
+                <div style="display:flex; gap:10px; align-items:center; margin-bottom:12px;">
+                    <input type="text" id="commentInput" placeholder="Viết bình luận..." style="flex:1" onkeypress="if(event.key === 'Enter') addComment()">
+                    <button class="btn btn-success btn-sm" onclick="addComment()">Thêm bình luận</button>
+                </div>
+
+                <div id="commentsTableWrapper">
+                    <table class="comments-table" id="commentsTable" style="width:100%; border-collapse:collapse;">
+                        <thead>
+                            <tr>
+                                <th style="text-align:left; padding:8px; border-bottom:2px solid #eee; width:70px">ID</th>
+                                <th style="text-align:left; padding:8px; border-bottom:2px solid #eee;">Nội dung</th>
+                                <th style="text-align:center; padding:8px; border-bottom:2px solid #eee; width:200px">Hành động</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr><td colspan="3" class="no-comments">Chưa có bình luận nào</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const API_URL = 'http://localhost:3000/posts';
+        let postsCache = [];
+        let selectedPostId = null;
+
+        // Tải danh sách bài viết
+        async function loadPosts() {
+            try {
+                const response = await fetch(API_URL);
+                postsCache = await response.json();
+                displayPosts(postsCache);
+
+                if (selectedPostId) {
+                    const found = postsCache.find(p => p.id === selectedPostId);
+                    if (found) selectPost(selectedPostId);
+                    else { selectedPostId = null; hideComments(); }
+                } else {
+                    hideComments();
+                }
+            } catch (error) {
+                console.error('Lỗi khi tải bài viết:', error);
+            }
+        }
+
+        // Hiển thị danh sách bài viết (phần trên) dưới dạng bảng (không CRUD)
+        function displayPosts(posts) {
+            const postsList = document.getElementById('postsList');
+
+            if (!posts || posts.length === 0) {
+                postsList.innerHTML = '<div class="no-posts">Chưa có bài viết nào</div>';
+                return;
+            }
+
+            const rows = posts.map(post => {
+                const commentsCount = post.comments ? post.comments.filter(c => !c.isDeleted).length : 0;
+                return `
+                    <tr class="post-row ${selectedPostId === post.id ? 'selected' : ''}" data-id="${post.id}">
+                        <td>${escapeHtml(post.id)}</td>
+                        <td>${escapeHtml(post.title)}</td>
+                        <td>${escapeHtml(post.content)}</td>
+                        <td style="text-align:center">${commentsCount}</td>
+                        <td style="text-align:center">${post.isDeleted ? 'Đã xoá (internal)' : 'Hoạt động'}</td>
+                    </tr>
+                `;
+            }).join('');
+
+            postsList.innerHTML = `
+                <table class="posts-table" style="width:100%; border-collapse: collapse;">
+                    <thead>
+                        <tr>
+                            <th style="text-align:left; padding:8px; border-bottom:2px solid #eee;">ID</th>
+                            <th style="text-align:left; padding:8px; border-bottom:2px solid #eee;">Tiêu đề</th>
+                            <th style="text-align:left; padding:8px; border-bottom:2px solid #eee;">Nội dung</th>
+                            <th style="padding:8px; border-bottom:2px solid #eee; text-align:center">#Bình luận</th>
+                            <th style="padding:8px; border-bottom:2px solid #eee; text-align:center">Trạng thái</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        ${rows}
+                    </tbody>
+                </table>
+            `;
+
+            // Gắn sự kiện click cho từng hàng (chọn bài)
+            document.querySelectorAll('.post-row').forEach(row => {
+                row.addEventListener('click', () => {
+                    const id = row.getAttribute('data-id');
+                    selectPost(id);
+                });
+            });
+        }
+
+        // Chọn một bài để xem/ quản lý bình luận (phần dưới)
+        function selectPost(id) {
+            selectedPostId = id;
+            const post = postsCache.find(p => p.id === id);
+            if (!post) return;
+
+            // Làm nổi bật bài được chọn
+            displayPosts(postsCache);
+
+            // Hiển thị khung bình luận
+            document.getElementById('commentsSection').style.display = 'block';
+            document.getElementById('commentsTitle').textContent = `Bình luận (${post.comments ? post.comments.filter(c => !c.isDeleted).length : 0})`;
+            document.getElementById('selectedPostInfo').innerHTML = `<strong>${escapeHtml(post.title)}</strong><div style="color:#666;margin-top:6px">${escapeHtml(post.content)}</div>`;
+
+            renderComments(post);
+        }
+
+        function hideComments() {
+            document.getElementById('commentsSection').style.display = 'none';
+            document.getElementById('selectedPostInfo').innerHTML = '';
+            document.getElementById('commentsList').innerHTML = '<div class="no-comments">Chưa có bình luận nào</div>';
+        }
+
+        // Hiển thị danh sách bình luận cho bài được chọn (bảng); hiển thị cả comment đã xoá (với gạch ngang)
+        function renderComments(post) {
+            const tbody = document.querySelector('#commentsTable tbody');
+            const comments = (post.comments || []).slice(); // include deleted ones
+
+            if (!comments || comments.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="3" class="no-comments">Chưa có bình luận nào</td></tr>';
+                return;
+            }
+
+            tbody.innerHTML = comments.map(c => `
+                <tr data-id="${c.id}" class="${c.isDeleted ? 'deleted' : ''}">
+                    <td>${escapeHtml(c.id)}</td>
+                    <td>${escapeHtml(c.text)}</td>
+                    <td class="actions">
+                        ${c.isDeleted ? `<button class="btn btn-sm" onclick="restoreComment('${post.id}', '${c.id}')">Khôi phục</button>` : `<button class="btn btn-sm" onclick="editCommentPrompt('${post.id}', '${c.id}', '${escapeHtml(c.text)}')">Sửa</button><button class="btn btn-danger btn-sm" onclick="deleteComment('${post.id}', '${c.id}')">Xoá</button>`}
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        // Thêm bình luận cho bài đang chọn (bảng) — nếu post đang bị xoá thì khôi phục (isDeleted=false)
+        async function addComment() {
+            if (!selectedPostId) { alert('Vui lòng chọn một bài viết để bình luận.'); return; }
+            const input = document.getElementById('commentInput');
+            const commentText = input.value.trim();
+
+            if (!commentText) { alert('Vui lòng nhập nội dung bình luận!'); return; }
+
+            try {
+                const postResponse = await fetch(`${API_URL}/${selectedPostId}`);
+                const post = await postResponse.json();
+
+                const maxCommentId = post.comments ? Math.max(...post.comments.map(c => parseInt(c.id)), 0) : 0;
+                const newCommentId = String(maxCommentId + 1);
+
+                const newComment = { id: newCommentId, postId: selectedPostId, text: commentText, isDeleted: false };
+                const updatedComments = post.comments ? [...post.comments, newComment] : [newComment];
+
+                // Nếu post trước đó bị xoá mềm, khôi phục khi thêm bình luận
+                const updateResponse = await fetch(`${API_URL}/${selectedPostId}`, {
+                    method: 'PATCH',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ comments: updatedComments, isDeleted: false })
+                });
+
+                if (updateResponse.ok) {
+                    input.value = '';
+                    await loadPosts();
+                    selectPost(selectedPostId);
+                }
+            } catch (error) {
+                console.error('Lỗi khi thêm bình luận:', error);
+                alert('Lỗi khi thêm bình luận!');
+            }
+        }
+
+        // Xoá bình luận (xoá mềm comment): đặt comment.isDeleted = true. Bảng 1 không thay đổi.
+        async function deleteComment(postId, commentId) {
+            try {
+                const postResponse = await fetch(`${API_URL}/${postId}`);
+                const post = await postResponse.json();
+
+                const updatedComments = post.comments.map(c => c.id === commentId ? { ...c, isDeleted: true } : c);
+
+                const updateResponse = await fetch(`${API_URL}/${postId}`, {
+                    method: 'PATCH',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ comments: updatedComments })
+                });
+
+                if (updateResponse.ok) {
+                    await loadPosts();
+                    // Refresh view: bảng 2 sẽ hiển thị comment đã bị gạch ngang
+                    selectPost(postId);
+                }
+            } catch (error) {
+                console.error('Lỗi khi xoá bình luận:', error);
+                alert('Lỗi khi xoá bình luận!');
+            }
+        }
+
+        // Sửa bình luận: cập nhật text và refresh cả hai bảng
+        async function editCommentPrompt(postId, commentId, currentText) {
+            const newText = prompt('Chỉnh sửa bình luận:', currentText);
+            if (newText === null) return;
+            if (!newText.trim()) { alert('Nội dung bình luận không được để trống!'); return; }
+
+            try {
+                const postResponse = await fetch(`${API_URL}/${postId}`);
+                const post = await postResponse.json();
+
+                const comment = post.comments.find(c => c.id === commentId);
+                if (comment && comment.isDeleted) { alert('Không thể sửa comment đã bị xoá. Khôi phục trước khi sửa.'); return; }
+
+                const updatedComments = post.comments.map(c => c.id === commentId ? { ...c, text: newText.trim() } : c);
+
+                const updateResponse = await fetch(`${API_URL}/${postId}`, {
+                    method: 'PATCH',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ comments: updatedComments })
+                });
+
+                if (updateResponse.ok) {
+                    alert('Cập nhật bình luận thành công!');
+                    await loadPosts();
+                    selectPost(postId);
+                }
+            } catch (error) {
+                console.error('Lỗi khi cập nhật bình luận:', error);
+                alert('Lỗi khi cập nhật bình luận!');
+            }
+        }
+
+        // Khôi phục comment đã xoá
+        async function restoreComment(postId, commentId) {
+            try {
+                const postResponse = await fetch(`${API_URL}/${postId}`);
+                const post = await postResponse.json();
+
+                const updatedComments = post.comments.map(c => c.id === commentId ? { ...c, isDeleted: false } : c);
+
+                const updateResponse = await fetch(`${API_URL}/${postId}`, {
+                    method: 'PATCH',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ comments: updatedComments })
+                });
+
+                if (updateResponse.ok) {
+                    await loadPosts();
+                    selectPost(postId);
+                }
+            } catch (error) {
+                console.error('Lỗi khi khôi phục bình luận:', error);
+                alert('Lỗi khi khôi phục bình luận!');
+            }
+        }
+
+        // Sửa bài viết (không xoá chức năng, chỉ để quản trị)
+        async function editPostPrompt(id, currentTitle, currentContent) {
+            const newTitle = prompt('Chỉnh sửa tiêu đề:', currentTitle);
+            if (newTitle === null) return;
+            const newContent = prompt('Chỉnh sửa nội dung:', currentContent);
+            if (newContent === null) return;
+            if (!newTitle.trim() || !newContent.trim()) { alert('Tiêu đề và nội dung không được để trống!'); return; }
+            try {
+                const response = await fetch(`${API_URL}/${id}`, {
+                    method: 'PATCH',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ title: newTitle.trim(), content: newContent.trim() })
+                });
+                if (response.ok) { alert('Cập nhật bài viết thành công!'); await loadPosts(); selectPost(id); }
+            } catch (error) { console.error('Lỗi khi cập nhật bài viết:', error); alert('Lỗi khi cập nhật bài viết!'); }
+        }
+
+        // Xoá mềm bài viết (Restore nếu đã xoá)
+        async function deletePost(id) {
+            try {
+                const response = await fetch(`${API_URL}/${id}`);
+                const post = await response.json();
+                const updateResponse = await fetch(`${API_URL}/${id}`, {
+                    method: 'PATCH',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ isDeleted: !post.isDeleted })
+                });
+                if (updateResponse.ok) { alert(post.isDeleted ? 'Khôi phục bài viết thành công!' : 'Xoá bài viết thành công!'); await loadPosts(); if (selectedPostId===id) { selectedPostId=null; hideComments(); } }
+            } catch (error) { console.error('Lỗi khi xoá/khôi phục bài viết:', error); alert('Lỗi khi xoá/khôi phục bài viết!'); }
+        }
+
+        // Hàm escape HTML để tránh XSS
+        function escapeHtml(text) {
+            const map = {
+                '&': '&amp;',
+                '<': '&lt;',
+                '>': '&gt;',
+                '"': '&quot;',
+                "'": '&#039;'
+            };
+            return text.replace(/[&<>"']/g, m => map[m]);
+        }
+
+        // Tải danh sách bài viết khi trang được tải
+        loadPosts();
+
+        // Làm mới danh sách bài viết mỗi 5 giây
+        setInterval(loadPosts, 5000);
+    </script>
+</body>
+</html>
